@@ -113,6 +113,23 @@ GET /api/final/brands เป็น Endpoint ตรวจการเชื่อ
 
 Template ชุดฝึกใช้ Prisma 7 + adapter-mariadb เชื่อม MySQL และ MySQL2 สำหรับ Seed ในวันสอบจริงให้ใช้ Version, Adapter และโครงสร้าง Import ตาม Template ที่อาจารย์แจก
 
+### 3.2 สิ่งที่ต้องทำทันทีเมื่อเปิด Starter Project ในห้องสอบ (Checklist & จุดระวัง)
+
+เมื่อได้รับ Starter Project จริงในห้องสอบ (รูปแบบ \`final-exam-for-<รหัสนักศึกษา>\`) ให้เช็คและลงมือทำตามลำดับนี้ก่อนเริ่มเขียน Endpoint:
+
+1. **ตั้งค่า \`.env\` ให้ครบทั้ง 2 ชุด**: เติมทั้ง \`DATABASE_URL="mysql://user:pass@host:3306/dbname"\` (สำหรับ Prisma CLI) และ \`DB_HOST\`, \`DB_PORT\`, \`DB_USER\`, \`DB_PASSWORD\`, \`DB_NAME\` (เพราะ \`src/configs/prisma-client.js\` ตั้งค่า fallback เป็น placeholder \`your-db-host\` / \`db-user-name\`)
+2. **Pull Schema และ Generate Client ด้วย \`prisma7.config.ts\`**: ไฟล์ \`prisma/schema.prisma\` ใน Starter ยังไม่มี model ให้รัน:
+   \`\`\`bash
+   npx prisma db pull --config=prisma7.config.ts
+   npx prisma generate --config=prisma7.config.ts
+   \`\`\`
+3. **เชื่อม Route และ \`errorHandler\` ใน \`src/app-for-<รหัสนักศึกษา>.js\`**: เปลี่ยน \`STUDENT_ID\` เป็นรหัสจริง, mount Router ด้วย \`app.use(...)\` และ **อย่าลืม \`import\` พร้อมวาง \`app.use(errorHandler)\` หลัง Router** (ไฟล์ Starter ใส่ \`app.set("json replacer", ...)\` สำหรับ \`BigInt\` มาให้แล้ว)
+4. **ตรวจบั๊กและกับดักใน Starter Project**:
+   - **\`src/routes/api-response.js\`**: บรรทัด \`hasNextPage: page >= totalPages\` **เงื่อนไขกลับด้าน** ต้องแก้เป็น \`page < totalPages\` และระวังชื่อฟิลด์ \`size\` ใน \`paginate()\` กับ \`limit\` ใน \`common-schema.js\` ให้ตรงกับโจทย์
+   - **\`src/schemas/sample-zod-schema.js\`**: \`productQuerySchema\` ยังไม่ได้ spread \`...paginationFields\` ถ้าใช้ \`z.strictObject\` กับ Route ที่มีแบ่งหน้าต้องใส่เพิ่ม ไม่งั้น \`?page=1&limit=10\` จะติด \`400\`
+   - **\`src/middlewares/error-handler.js\`**: ดัก \`P2002\` (\`409\`), \`P2003\` (\`409\`), \`P2025\` (\`404\`) และ \`AppError\` ไว้แล้ว แต่ยังไม่ได้ดัก Malformed JSON (\`err.type === 'entity.parse.failed'\` → \`400\`)
+   - **\`src/middlewares/validate.js\`**: มี \`validate({ params, query, body })\` (เก็บผลที่ \`res.locals.input\`, คืน \`400\` รูปแบบ \`errors: [{ field, message }]\`) และ \`requireJson\` (\`415\`) พร้อมใช้งานแล้ว
+
 ## 4. มาตรฐาน API และ Response Envelope
 
 ### 4.1 ข้อมูลสินค้า (Product DTO)

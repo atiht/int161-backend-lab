@@ -45,6 +45,13 @@ export const reviewCards = [
     <p>201 สร้างสำเร็จ · 204 ลบสำเร็จและ Body ว่าง · 404 ไม่พบ ID · 409 ข้อมูลซ้ำ ทุก Response ของใบงานไม่มี timestamp</p>`}
 ];
 
-reviewCards.unshift({chapter:'prisma',tag:'FINAL / RELATIONS',title:'Relation filters และรูปผลลัพธ์',body:'<p>some = มีลูกอย่างน้อยหนึ่งรายการผ่าน · every = ลูกทุกรายการผ่านแต่ไม่บังคับว่าต้องมีลูก · none = ไม่มีลูกที่ผ่าน เพิ่ม some:{} หากต้องมีลูกด้วย</p><p>where ของ parent ไม่กรอง array ลูกที่ include ให้อัตโนมัติ ใช้ nested where แยกกัน เลือก field ด้วย select/include คนละระดับ และใช้ _count เมื่อต้องการจำนวน relation</p>'});
+reviewCards.unshift(
+  {chapter:'prisma',tag:'STARTER CHECKLIST',title:'สิ่งที่ต้องทำทันทีเมื่อเปิด Starter Project ในห้องสอบ',body:`
+    <p><strong>1. เติม .env ให้ครบ 2 ชุด:</strong> ทั้ง <code>DATABASE_URL</code> (Prisma CLI) และ <code>DB_HOST/PORT/USER/PASSWORD/NAME</code> (สำหรับ <code>prisma-client.js</code>)</p>
+    <p><strong>2. Pull &amp; Generate:</strong> <code>schema.prisma</code> เริ่มต้นยังว่าง ให้รัน <code>npx prisma db pull --config=prisma7.config.ts</code> และ <code>npx prisma generate --config=prisma7.config.ts</code></p>
+    <p><strong>3. ต่อ Route + errorHandler:</strong> ใน <code>app-for-&lt;รหัส&gt;.js</code> แก้ <code>STUDENT_ID</code>, mount Router และอย่าลืม <code>app.use(errorHandler)</code> หลัง Router (มี BigInt <code>json replacer</code> ให้แล้ว)</p>
+    <p><strong>4. เช็คบั๊ก/กับดักใน Starter:</strong> <code>api-response.js</code> เขียน <code>hasNextPage: page &gt;= totalPages</code> (กลับด้าน ต้องเป็น <code>page &lt; totalPages</code>) และใช้ <code>size</code> ขณะที่ <code>common-schema.js</code> ใช้ <code>limit</code> · อย่าลืม <code>...paginationFields</code> ใน <code>strictObject</code> และดัก <code>entity.parse.failed</code> (400) ใน <code>error-handler.js</code></p>`},
+  {chapter:'prisma',tag:'FINAL / RELATIONS',title:'Relation filters และรูปผลลัพธ์',body:'<p>some = มีลูกอย่างน้อยหนึ่งรายการผ่าน · every = ลูกทุกรายการผ่านแต่ไม่บังคับว่าต้องมีลูก · none = ไม่มีลูกที่ผ่าน เพิ่ม some:{} หากต้องมีลูกด้วย</p><p>where ของ parent ไม่กรอง array ลูกที่ include ให้อัตโนมัติ ใช้ nested where แยกกัน เลือก field ด้วย select/include คนละระดับ และใช้ _count เมื่อต้องการจำนวน relation</p>'}
+);
 const finalOrder=['prisma','filtering','jwt','validation','errors','http','database','dto','midterm'];
 reviewCards.sort((a,b)=>finalOrder.indexOf(a.chapter)-finalOrder.indexOf(b.chapter));

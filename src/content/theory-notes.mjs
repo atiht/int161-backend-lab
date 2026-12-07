@@ -41,7 +41,13 @@ export const theoryNotes = {
         ['PrismaMariaDb adapter','การเชื่อมต่อขณะรัน เช่น host, port, database และ pool'],
         ['new PrismaClient({ adapter })','Client ที่ Service จะนำไป Query']
       ]}},{heading:'ลำดับใช้งาน',paragraphs:['ติดตั้ง prisma, @prisma/client และ adapter/driver ตามตัวอย่าง → init → ตั้งค่าฐานข้อมูล → เขียน Schema หรือ db pull → generate → สร้าง Client → เรียกเมธอดของ Model',
-        'เปลี่ยน Schema แล้วต้องสร้าง Client ใหม่ตามบทเรียน ส่วนรายละเอียดชื่อไฟล์ config และตำแหน่ง import ต้องตรงกับโปรเจกต์และเวอร์ชันที่ใช้อยู่']}],
+        'เปลี่ยน Schema แล้วต้องสร้าง Client ใหม่ตามบทเรียน ส่วนรายละเอียดชื่อไฟล์ config และตำแหน่ง import ต้องตรงกับโปรเจกต์และเวอร์ชันที่ใช้อยู่']},
+      {heading:'สิ่งที่ต้องทำทันทีเมื่อเปิด Starter Project ในห้องสอบ',steps:[
+        'ตั้งค่า .env ให้ครบทั้ง DATABASE_URL (สำหรับ Prisma CLI) และ DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME (เพราะ src/configs/prisma-client.js ใส่ค่า placeholder ไว้)',
+        'prisma/schema.prisma เริ่มต้นยังไม่มี model ให้รัน npx prisma db pull --config=prisma7.config.ts แล้วตามด้วย npx prisma generate --config=prisma7.config.ts (ต้องระบุ --config เพราะชื่อไฟล์ไม่ใช่ prisma.config.ts)',
+        'ใน src/app-for-<รหัสนักศึกษา>.js เปลี่ยน STUDENT_ID, mount Router (app.use(...)) และอย่าลืม import พร้อมลงทะเบียน app.use(errorHandler) ไว้หลัง Router (app.set("json replacer", ...) สำหรับ BigInt มีให้แล้ว)',
+        'ตรวจบั๊ก/กับดักใน Starter: (1) api-response.js เขียน hasNextPage: page >= totalPages ซึ่งกลับด้าน ต้องแก้เป็น page < totalPages และรับ key ชื่อ size ขณะที่ common-schema.js ใช้ limit (2) sample-zod-schema.js ลืม spread ...paginationFields ใน strictObject (3) error-handler.js ยังไม่ดัก malformed JSON (err.type === "entity.parse.failed" → 400)'
+      ]}],
       'datasource บอกชนิดฐานข้อมูล generator บอกว่าจะสร้าง Client แบบไหน adapter เชื่อมต่อขณะทำงาน',
       {question:'ทำไมแค่มี schema.prisma จึงยัง Query ไม่ได้?',answer:'ต้องมี Client ที่ generate แล้ว พร้อมค่าการเชื่อมต่อและ adapter ตามการตั้งค่าของโปรเจกต์'}),
     note('schema-types','ชนิดข้อมูล ข้อกำหนด และการแมป Model',
@@ -122,8 +128,10 @@ export const theoryNotes = {
         'ได้ Access Token และอาจมี Refresh Token',
         'Client เรียก Application API พร้อม Bearer Access Token',
         'API ตรวจ Signature/Claims แล้วตรวจสิทธิ์ก่อนส่งผลลัพธ์'
-      ]},{heading:'จุดตั้งค่าของตัวอย่าง Postman',paragraphs:['ตัวอย่างใช้ public client express-spa, audience express-api, scope openid profile email และ Code Challenge Method S256 โดย Callback URL ต้องตรงกับที่ลงทะเบียน',
-        'ไฟล์สไลด์มี Direct Access/password grant สำหรับสาธิตอีกแบบ ส่วน README ของตัวอย่าง Express-Keycloak-Simple ใช้ Authorization Code with PKCE ให้แยกชื่อ Flow และผู้ที่เป็นคนแลก Token ให้ถูก']}],
+      ]},{heading:'จุดตั้งค่าของตัวอย่าง Postman และการแก้ปัญหาที่พบบ่อย',paragraphs:['ตัวอย่างใช้ public client express-spa, audience express-api, scope openid profile email และ Code Challenge Method S256 โดย Callback URL ต้องตรงกับที่ลงทะเบียน',
+        'ไฟล์สไลด์มี Direct Access/password grant สำหรับสาธิตอีกแบบ ส่วน README ของตัวอย่าง Express-Keycloak-Simple ใช้ Authorization Code with PKCE ให้แยกชื่อ Flow และผู้ที่เป็นคนแลก Token ให้ถูก',
+        'ปัญหาที่พบบ่อยใน README: Invalid redirect_uri เกิดจาก Callback URL ไม่ตรงรายการใน client; หากค้าง SSO session บัญชีเดิมให้ logout หรือเติม prompt=login; และโค้ดตัวอย่างไม่ได้กำหนด allowlist ของ azp และ iat ไม่ได้บังคับ max token age อัตโนมัติ',
+        'การทดสอบอัตโนมัติ (test/auth.test.js) ใช้ node:test + generateKeyPair("RS256") + exportJWK + SignJWT และเปิด HTTP JWKS server จำลองที่ /protocol/openid-connect/certs เพื่อตรวจ valid token, signature ปลอม, iss/aud/exp/nbf/ID token และ cache โดยไม่ต้องต่อ Cloud-IAM จริง']}],
       'PKCE ใช้คู่ code challenge/code verifier ส่วน API ตรวจ Access Token ใน Request ถัดไป',
       {question:'ในตัวอย่าง Postman ใครนำ authorization code ไปแลก Token?',answer:'Client คือ Postman เป็นผู้แลก code พร้อม code verifier ส่วน Express ทำหน้าที่ตรวจ Access Token'}),
     note('lifecycle','Access Token, Refresh Token และการ Logout',
@@ -238,9 +246,9 @@ export const theoryNotes = {
         ['z.coerce.boolean()','Boolean(input)'],
         ['z.coerce.bigint()','BigInt(input)'],
         ['z.coerce.date()','new Date(input)']
-      ]}},{heading:'หลุมพราง',paragraphs:['Boolean("false") ได้ true เพราะเป็นข้อความที่ไม่ว่าง ถ้า Query อนุญาตเฉพาะ "true"/"false" ให้ใช้ enum แล้ว transform แบบชัดเจนตามไฟล์ตัวอย่าง',
-        'Number("") ได้ 0 ถ้าไม่ต้องการรับข้อความว่างเป็นเลขศูนย์ ควรตรวจก่อนแปลง เช่น regex ที่รับเฉพาะเลขจำนวนเต็มบวก แล้ว pipe ไปตรวจช่วงอีกครั้ง',
-        'ID BigInt ที่รับเป็น Number ต้องไม่เกิน Number.MAX_SAFE_INTEGER ส่วน String ต้องตรวจรูปแบบและขอบเขต BigInt ก่อนใช้']}],
+      ]}},{heading:'หลุมพรางและแพทเทิร์นใน common-schema.js ของอาจารย์',paragraphs:['Boolean("false") ได้ true เพราะเป็นข้อความที่ไม่ว่าง ถ้า Query อนุญาตเฉพาะ "true"/"false" ให้ใช้ enum แล้ว transform แบบชัดเจนตามไฟล์ตัวอย่าง',
+        'Number("") ได้ 0 ถ้าไม่ต้องการรับข้อความว่างเป็นเลขศูนย์ ควรตรวจก่อนแปลง เช่น positiveQueryInteger ที่ใช้ z.string().regex(/^[1-9]\\d*$/).transform(Number).pipe(z.number().int().min(min).max(max)) แทน z.coerce.number()',
+        'ID BigInt ที่รับเป็น Number ต้องไม่เกิน Number.MAX_SAFE_INTEGER ส่วน String ต้องตรวจรูปแบบแล้ว transform(BigInt) พร้อม refine <= MAX_BIGINT; ส่วน priceSchema ใช้ regex ทศนิยมไม่เกิน 2 ตำแหน่ง, dateSchema ใช้ z.iso.date() + refine ช่วงปี + แปลงเป็น Date, capitalText ใช้ /^[A-Z]{3}$/ และ website ใช้ .pipe(z.url({ protocol: /^https?$/ })) เพื่อกัน protocol อันตราย']}],
       'coerce ช่วยแปลง แต่ไม่ได้กำหนด business policy ให้เอง',
       {question:'Query ?isActive=false ผ่าน z.coerce.boolean() จะได้อะไร?',answer:'ได้ true เพราะ "false" เป็น String ที่ไม่ว่าง ควรใช้กฎแปลงที่อ่านค่าข้อความจริง'},
       "const booleanQuery = z.enum(['true', 'false'])\n  .transform(value => value === 'true');"),
@@ -320,9 +328,10 @@ export const theoryNotes = {
         ['409','ขัดกับข้อมูลที่บันทึกไว้ เช่น SKU ซ้ำ'],
         ['404','Resource เป้าหมายไม่มี'],
         ['500','ข้อผิดพลาดไม่คาดคิด โดยไม่เปิดเผยรายละเอียดภายใน']
-      ]}},{heading:'Middleware แบบหนึ่งจุด',paragraphs:['สร้าง Object Schema ของ body/params/query → safeParseAsync → ถ้าไม่ผ่านส่ง issues ที่มี path, code, message → ถ้าผ่านเก็บ res.locals.input แล้ว next → Controller ใช้ค่าที่ผ่านแล้ว',
-        'ตัวอย่างไฟล์ Lab กำหนด BigInt ID เป็นบวกอยู่ในช่วง 64-bit, price เป็นข้อความทศนิยมไม่ติดลบไม่เกินสองตำแหน่ง, วันที่ต้องอยู่ในช่วงปีที่กำหนด และ PATCH ต้องไม่ว่าง',
-        'Lab product query กำหนดให้ส่ง minPrice กับ maxPrice คู่กัน ถ้าค่าน้อย/มากกลับด้านจะสลับให้ ส่วน default page=1, limit=20 และ limit ขั้นต่ำ 4 แตกต่างจากตัวอย่างสไลด์และมิดเทอม ต้องยึดสัญญาของโจทย์ที่กำลังทำ']}],
+      ]}},{heading:'Middleware แบบหนึ่งจุด, requireJson และนโยบาย Error Handler',paragraphs:['สร้าง Object Schema ของ body/params/query → safeParseAsync → ถ้าไม่ผ่านส่ง issues ที่มี path/field, message → ถ้าผ่านเก็บ res.locals.input แล้ว next → Controller ใช้ค่าที่ผ่านแล้ว ส่วน Content-Type ตรวจด้วย requireJson: if (!req.is("application/json")) return res.status(415)...',
+        'นโยบาย Input ตามสไลด์: ปฏิเสธ unknown keys ใน write endpoints, บังคับ JSON number สำหรับฟิลด์ตัวเลขใน body, trim ก่อนเช็คความยาว, กำหนดชุดอักขระและตัวพิมพ์เล็ก/ใหญ่ของ SKU (restricted SKU alphabet & case policy) และตั้ง upper bounds ให้ strings, arrays และ pagination',
+        'ตัวอย่างไฟล์ Lab/Starter กำหนด BigInt ID เป็นบวกอยู่ในช่วง 64-bit, price เป็นข้อความทศนิยมไม่ติดลบไม่เกินสองตำแหน่ง, วันที่ต้องอยู่ในช่วงปีที่กำหนด และ PATCH ต้องไม่ว่าง ส่วน error-handler.js ของ Starter ใช้ Error.stackTraceLimit, ตัดข้อความ Prisma เหลือบรรทัดสุดท้ายด้วย trim().split("\\n").pop().trim() และ map P2003 เป็น 409 RELATION_CONFLICT (ต่างจากชุดจำลองบนเว็บที่ใช้ 400)',
+        'Lab product query กำหนดให้ส่ง minPrice กับ maxPrice คู่กัน ถ้าค่าน้อย/มากกลับด้านจะสลับให้ ส่วนค่า default page/limit แตกต่างกันในแต่ละชุด (prisma-example ใช้ limit=20 ขั้นต่ำ 4, Starter ใช้ limit=10 สูงสุด 50, ชุดจำลองบนเว็บใช้ limit=5) ต้องยึดสัญญาของโจทย์ที่กำลังทำ']}],
       'แยก policy ในสไลด์ Lab และข้อสอบ อย่านำค่า default ของชุดหนึ่งไปใช้แทนอีกชุดโดยไม่อ่านโจทย์',
       {question:'ทำไม Validation Error จึงอาจเป็น 400 ใน Lab แต่เป็น 422 ในสไลด์?',answer:'เป็นนโยบาย API ที่ต่างกัน สไลด์ระบุว่า 400 สำหรับ schema failure ใช้ได้หากประกาศไว้ ต้องทำตาม contract ของชุดงาน'}),
     note('metadata-version','Metadata และจุดต่างของ Zod Version ในคู่มือ',
@@ -347,7 +356,7 @@ export const theoryNotes = {
         ['startsWith / endsWith','ขึ้นต้น / ลงท้าย','email ลงท้ายโดเมนที่กำหนด'],
         ['gt / gte','มากกว่า / มากกว่าหรือเท่ากับ','ราคามากกว่า 100 / ตั้งแต่ 100'],
         ['lt / lte','น้อยกว่า / น้อยกว่าหรือเท่ากับ','ราคาน้อยกว่า 500 / ไม่เกิน 500'],
-        ['in','อยู่ในชุดค่าที่กำหนด','สีเป็น Black หรือ White']
+        ['in / notIn','อยู่ในชุดค่า / ไม่อยู่ในชุดค่าที่กำหนด','สีเป็น Black หรือ White · id: { notIn: [1, 2, 3] }']
       ]}},{heading:'อ่านเงื่อนไขผสม',paragraphs:['OR ระบุทางเลือกที่ผ่านอย่างน้อยหนึ่งเงื่อนไข NOT ตัดเงื่อนไขนั้นออก เช่น (ADMIN หรือ EDITOR) และ email ไม่ลงท้ายโดเมนที่กำหนด',
         'ตัวกรองต้องประกอบจากค่าที่ validate แล้ว ตัวอย่างจะส่ง minPrice/maxPrice เข้า gte/lte หลังตรวจรูปแบบและนโยบายช่วงราคา']}],
       'gte/lte รวมขอบเขต ส่วน gt/lt ไม่รวม',
