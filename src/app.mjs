@@ -97,7 +97,7 @@ function showView(next, updateHash = true) {
   if(next in finalTabs){$('#final-navigation').open=true;finalLab.open(finalTabs[next]);}
   if(next==='cheatsheet')$('#final-navigation').open=true;
   $('#save-state').hidden=next!=='practice';
-  $('#current-section').textContent={home:'หน้าหลัก',lessons:'อ่านเนื้อหา',theory:'ข้อสอบทฤษฎี',practice:'ฝึกปฏิบัติ',history:'ความคืบหน้า',review:'ทบทวนก่อนสอบ','exam-doc':'ใบงานมิดเทอม',solutions:'เฉลยมิดเทอม','final-doc':'โจทย์และข้อกำหนดไฟนอล','final-lab':'เขียนโค้ดไฟนอล','final-solutions':'เฉลยไฟนอล',cheatsheet:'สูตรลัดทำแล็บห้องสอบ'}[next];
+  $('#current-section').textContent={home:'หน้าหลัก',lessons:'อ่านเนื้อหา',theory:'ข้อสอบทฤษฎี',practice:'ฝึกปฏิบัติ',history:'ความคืบหน้า',review:'ทบทวนก่อนสอบ','exam-doc':'ใบงานมิดเทอม',solutions:'เฉลยมิดเทอม','final-doc':'โจทย์และข้อกำหนดไฟนอล','final-lab':'เขียนโค้ดไฟนอล','final-solutions':'เฉลยไฟนอล',cheatsheet:'ทำแล็บในห้องสอบ'}[next];
   if(['practice','exam-doc','solutions'].includes(next))$('#midterm-navigation').open=true;
   if (next === 'lessons') reading.refresh();
   if (next === 'history') renderHistory();
