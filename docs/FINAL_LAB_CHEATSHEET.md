@@ -1,7 +1,16 @@
 # INT161 Final Lab Cheat Sheet — จับมือทำทีละสเต็ป (Copy-Paste พร้อมใช้ในห้องสอบ)
 
 > คู่มือนี้ออกแบบให้ตรงกับ **Starter Project ห้องสอบจริง** (`final-exam-for-<รหัสนักศึกษา>`) ที่ใช้ **Express 5 + Prisma 7 (`prisma7.config.ts`) + `@prisma/adapter-mariadb` + Zod 4**  
-> ทุกคำที่อยู่ใน `<...>` คือจุดที่ต้องเปลี่ยนชื่อให้ตรงกับโจทย์และ `prisma/schema.prisma` ในห้องสอบครับ
+> ทุกคำที่อยู่ใน `<...>` คือ **ช่องว่าง (Placeholder)** ให้แทนด้วยชื่อจริงตามโจทย์ (**ห้ามพิมพ์เครื่องหมาย `< >` ลงโค้ดจริง**)
+
+### คู่มือแทนชื่อ `<...>` ในโค้ดด้านล่าง
+
+| คำใน Cheat Sheet | เอามาจากไหน | ตัวอย่างค่าจริง | เอาไปใส่ตรงไหนในโค้ด |
+| --- | --- | --- | --- |
+| `<resource>` | ชื่อเรื่อง/ข้อมูลที่โจทย์ทำ (เอกพจน์ตัวเล็ก) | `product`, `film`, `book` | `productCreateSchema`, `product-route.js`, `product-service.js` |
+| `<MODEL>` | ชื่อหลังคำว่า `model` ใน `prisma/schema.prisma` | `products`, `films` | `prisma.products.findMany(...)` |
+| `<RELATION>` | ชื่อฟิลด์ฝั่งซ้ายของบรรทัด `@relation` ใน `schema.prisma` | `brand`, `category` | `include: { brand: { select: { id: true, name: true } } }` |
+| `<prefix>` | URL Path ที่ **ใบโจทย์สอบ** กำหนด | `6812346789/products` | `app.use('/api/6812346789/products', productRoute)` |
 
 ---
 
