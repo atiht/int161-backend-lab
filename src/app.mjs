@@ -1,7 +1,7 @@
 import {setupFinalLab} from './final-lab.mjs';
 import {starterFiles,solutionFiles,debugFiles,taskContent,fileDescriptions,STUDENT_ID,normalizeProjectFiles} from './content/projects.mjs';
 import {examFiles} from './content/exam-starter.mjs';
-import {setupExamReader} from './exam-reader.mjs';
+import {setupExamReader,renderMarkdown} from './exam-reader.mjs';
 import {setupTheoryExam} from './theory-exam.mjs';
 import {setupLessons} from './lessons.mjs';
 import {setupLearningHub, progressMarkup} from './learning-hub.mjs';
@@ -81,7 +81,7 @@ function paintTheoryNavigation(mode,running){$$('[data-theory-destination]').for
 function openTheoryDestination(mode){if(mode==='practice')theoryExam.openPractice();else if(mode==='answers')theoryExam.openAnswers();else theoryExam.openMock();showView('theory');}
 $$('[data-view]').forEach(b=>b.onclick=()=>b.dataset.theoryDestination?openTheoryDestination(b.dataset.theoryDestination):showView(b.dataset.view));
 function showView(next, updateHash = true) {
-  const views = ['home','final-doc','final-lab','final-solutions','practice','history','review','exam-doc','solutions','theory','lessons'];
+  const views = ['home','final-doc','final-lab','final-solutions','cheatsheet','practice','history','review','exam-doc','solutions','theory','lessons'];
   if (!views.includes(next)) next = 'home';
   if(next!=='theory'&&theoryExam.isExamRunning()){
     modal('กำลังจำลองสอบ Close Book','<p>หากออกไปอ่านเนื้อหาหรือเปิดส่วนอื่น ต้องส่งข้อสอบจำลองรอบนี้ก่อน เวลายังคงเดินอยู่</p>',[{label:'กลับไปทำต่อ'},{label:'ส่งข้อสอบและออก',primary:true,action:()=>{theoryExam.finishExam();showView(next,updateHash);}}]);return;
@@ -95,8 +95,9 @@ function showView(next, updateHash = true) {
   $('#practice-shortcuts').hidden = next !== 'practice';
   $('#final-practice-shortcuts').hidden = next !== 'final-lab';
   if(next in finalTabs){$('#final-navigation').open=true;finalLab.open(finalTabs[next]);}
+  if(next==='cheatsheet')$('#final-navigation').open=true;
   $('#save-state').hidden=next!=='practice';
-  $('#current-section').textContent={home:'หน้าหลัก',lessons:'อ่านเนื้อหา',theory:'ข้อสอบทฤษฎี',practice:'ฝึกปฏิบัติ',history:'ความคืบหน้า',review:'ทบทวนก่อนสอบ','exam-doc':'ใบงานมิดเทอม',solutions:'เฉลยมิดเทอม','final-doc':'โจทย์และข้อกำหนดไฟนอล','final-lab':'เขียนโค้ดไฟนอล','final-solutions':'เฉลยไฟนอล'}[next];
+  $('#current-section').textContent={home:'หน้าหลัก',lessons:'อ่านเนื้อหา',theory:'ข้อสอบทฤษฎี',practice:'ฝึกปฏิบัติ',history:'ความคืบหน้า',review:'ทบทวนก่อนสอบ','exam-doc':'ใบงานมิดเทอม',solutions:'เฉลยมิดเทอม','final-doc':'โจทย์และข้อกำหนดไฟนอล','final-lab':'เขียนโค้ดไฟนอล','final-solutions':'เฉลยไฟนอล',cheatsheet:'สูตรลัดทำแล็บห้องสอบ'}[next];
   if(['practice','exam-doc','solutions'].includes(next))$('#midterm-navigation').open=true;
   if (next === 'lessons') reading.refresh();
   if (next === 'history') renderHistory();
@@ -247,6 +248,7 @@ editor.value=state.projects[state.mode][currentFile];renderMode();openFile(curre
 setupTheme();
 setupNavigation();
 setupExamReader();
+fetch(new URL('../docs/FINAL_LAB_CHEATSHEET.md',import.meta.url)).then(r=>{if(!r.ok)throw new Error();return r.text();}).then(s=>{$('#cheatsheet-document').innerHTML=renderMarkdown(s);}).catch(()=>{$('#cheatsheet-document').textContent='โหลด Cheat Sheet ไม่สำเร็จ ลองรีเฟรชหรือกดปุ่มดาวน์โหลดด้านบน';});
 $('#midterm-import').onclick=importProject;
 $('#midterm-resume').onclick=()=>showView('practice');
 const theoryExam = setupTheoryExam(modal, (id,topicId) => {
