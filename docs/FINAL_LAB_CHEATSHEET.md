@@ -5,10 +5,16 @@
 
 ---
 
-## STEP 0: เปิด Starter Project ปุ๊บ ทำ 4 อย่างนี้ทันที (5 นาทีแรก)
+## STEP 0: เปิด Starter Project ปุ๊บ ทำตามนี้ทันที (5 นาทีแรก)
 
-### 0.1 แก้ไฟล์ `.env` (ใส่ให้ครบทั้ง 2 ชุด!)
-นำค่า Host / Port / User / Password / Database จากใบโจทย์มาใส่:
+### 0.1 แตกไฟล์แล้วลงแพ็กเกจ + แก้ไฟล์ `.env` (ใส่ให้ครบทั้ง 2 ชุด!)
+เปิด Terminal ในโฟลเดอร์ `final-exam-for-<รหัสนักศึกษา>` แล้วลงแพ็กเกจ (ถ้ายังไม่มี `node_modules`):
+
+```bash
+npm install
+```
+
+จากนั้นนำค่า Host / Port / User / Password / Database จากใบโจทย์มาใส่ใน `.env`:
 
 ```env
 # ชุดที่ 1: สำหรับ Prisma CLI (db pull / generate)
@@ -23,12 +29,20 @@ DB_PASSWORD=<pass>
 DB_NAME=<dbname>
 ```
 
-### 0.2 Pull Schema และ Generate Prisma Client
+### 0.2 Pull Schema, Generate Prisma Client และรัน Server
 `prisma/schema.prisma` เริ่มต้นยังว่าง ให้รัน 2 คำสั่งนี้ (ต้องใส่ `--config=prisma7.config.ts` ด้วย):
 
 ```bash
 npx prisma db pull --config=prisma7.config.ts
 npx prisma generate --config=prisma7.config.ts
+```
+
+> เช็คว่าผ่าน: เปิด `prisma/schema.prisma` ต้องเห็น `model ...` โผล่ขึ้นมา และมีโฟลเดอร์ `src/generated/prisma/`
+
+จากนั้นสั่งรัน Server (ใส่ `--watch` เพื่อให้รีสตาร์ทอัตโนมัติทุกครั้งที่กดเซฟโค้ด):
+
+```bash
+node --watch src/app-for-<รหัสนักศึกษา>.js
 ```
 
 ### 0.3 เปิด `prisma/schema.prisma` จดชื่อ 4 อย่างนี้ไว้ข้างจอ
